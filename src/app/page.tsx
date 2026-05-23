@@ -3,6 +3,8 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { countries } from '@/data/parties';
 import type { Country, PoliticalParty } from '@/data/parties';
+import { factCheckers } from '@/data/factCheckers';
+import type { FactChecker } from '@/data/factCheckers';
 
 interface Annotation {
   originalText: string;
@@ -13,7 +15,10 @@ interface Annotation {
 interface AnalysisResult {
   annotations: Annotation[];
   summary: string;
+  sources?: { title: string; url: string }[];
 }
+
+type AnalysisMode = 'party' | 'factcheck';
 
 const sentimentColors: Record<Annotation['sentiment'], string> = {
   positive: 'bg-green-200 hover:bg-green-300',
@@ -129,13 +134,22 @@ function AnnotatedArticle({
 
 export default function Home() {
   const [article, setArticle] = useState('');
+  const [mode, setMode] = useState<AnalysisMode>('party');
   const [selectedCountry, setSelectedCountry] = useState<Country | null>(null);
   const [selectedParty, setSelectedParty] = useState<PoliticalParty | null>(
     null
   );
+  const [selectedFactChecker, setSelectedFactChecker] =
+    useState<FactChecker | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const handleModeChange = useCallback((newMode: AnalysisMode) => {
+    setMode(newMode);
+    setResult(null);
+    setError(null);
+  }, []);
 
   const handleCountryChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -157,27 +171,56 @@ export default function Home() {
     [selectedCountry]
   );
 
+  const handleFactCheckerChange = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      const fc =
+        factCheckers.find((f) => f.name === e.target.value) ?? null;
+      setSelectedFactChecker(fc);
+    },
+    []
+  );
+
   const handleAnalyze = useCallback(async () => {
-    if (!article.trim() || !selectedCountry || !selectedParty) return;
+    if (!article.trim()) return;
+
+    if (mode === 'party' && (!selectedCountry || !selectedParty)) return;
+    if (mode === 'factcheck' && !selectedFactChecker) return;
 
     setLoading(true);
     setError(null);
     setResult(null);
 
     try {
-      const res = await fetch('/api/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          article,
-          country: selectedCountry.name,
-          party: selectedParty.name,
-          partyDescription: selectedParty.description,
-        }),
-      });
+      let res: Response;
+
+      if (mode === 'factcheck') {
+        res = await fetch('/api/fact-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            article,
+            factChecker: selectedFactChecker!.name,
+            factCheckerDomain: selectedFactChecker!.domain,
+          }),
+        });
+      } else {
+        res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            article,
+            country: selectedCountry!.name,
+            party: selectedParty!.name,
+            partyDescription: selectedParty!.description,
+          }),
+        });
+      }
 
       if (!res.ok) {
-        throw new Error(`Analysis failed (${res.status})`);
+        const errorData = await res.json().catch(() => null);
+        throw new Error(
+          errorData?.error ?? `Analysis failed (${res.status})`
+        );
       }
 
       const data: AnalysisResult = await res.json();
@@ -187,10 +230,13 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  }, [article, selectedCountry, selectedParty]);
+  }, [article, mode, selectedCountry, selectedParty, selectedFactChecker]);
 
   const canAnalyze =
-    article.trim().length > 0 && selectedCountry && selectedParty;
+    article.trim().length > 0 &&
+    (mode === 'factcheck'
+      ? !!selectedFactChecker
+      : selectedCountry && selectedParty);
 
   return (
     <div className="flex min-h-full flex-col bg-zinc-50 font-sans">
@@ -200,9 +246,8 @@ export default function Home() {
             Bias Displayer
           </h1>
           <p className="mt-1 text-base text-zinc-500">
-            See news articles through the lens of different political parties.
-            Paste an article, pick a country and party, and discover how
-            perspective shapes interpretation.
+            Analyze news articles through political party perspectives or
+            verify claims with independent fact-checkers.
           </p>
         </div>
       </header>
@@ -226,62 +271,124 @@ export default function Home() {
           />
         </section>
 
-        {/* Country & Party selectors */}
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="country"
-              className="mb-2 block text-sm font-medium text-zinc-700"
-            >
-              Country
-            </label>
-            <select
-              id="country"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-base text-zinc-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-              value={selectedCountry?.code ?? ''}
-              onChange={handleCountryChange}
-            >
-              <option value="">Select a country…</option>
-              {countries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        {/* Mode selector */}
+        <section className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => handleModeChange('party')}
+            className={`flex-1 rounded-lg border-2 px-4 py-3 text-sm font-semibold transition-colors ${
+              mode === 'party'
+                ? 'border-blue-500 bg-blue-50 text-blue-900'
+                : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300'
+            }`}
+          >
+            Political Party Lens
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeChange('factcheck')}
+            className={`flex-1 rounded-lg border-2 px-4 py-3 text-sm font-semibold transition-colors ${
+              mode === 'factcheck'
+                ? 'border-purple-500 bg-purple-50 text-purple-900'
+                : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300'
+            }`}
+          >
+            Fact Checker
+          </button>
+        </section>
 
-          <div>
+        {/* Party mode selectors */}
+        {mode === 'party' && (
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="country"
+                className="mb-2 block text-sm font-medium text-zinc-700"
+              >
+                Country
+              </label>
+              <select
+                id="country"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-base text-zinc-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                value={selectedCountry?.code ?? ''}
+                onChange={handleCountryChange}
+              >
+                <option value="">Select a country…</option>
+                {countries.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="party"
+                className="mb-2 block text-sm font-medium text-zinc-700"
+              >
+                Political Party
+              </label>
+              <select
+                id="party"
+                className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-base text-zinc-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedParty?.name ?? ''}
+                onChange={handlePartyChange}
+                disabled={!selectedCountry}
+              >
+                <option value="">
+                  {selectedCountry
+                    ? 'Select a party…'
+                    : 'Select a country first'}
+                </option>
+                {selectedCountry?.parties.map((p) => (
+                  <option key={p.name} value={p.name}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              {selectedParty && (
+                <p className="mt-1.5 text-xs text-zinc-500">
+                  {selectedParty.ideology} — {selectedParty.description}
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* Fact-checker mode selector */}
+        {mode === 'factcheck' && (
+          <section>
             <label
-              htmlFor="party"
+              htmlFor="factchecker"
               className="mb-2 block text-sm font-medium text-zinc-700"
             >
-              Political Party
+              Fact-Checking Organization
             </label>
             <select
-              id="party"
-              className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-base text-zinc-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50"
-              value={selectedParty?.name ?? ''}
-              onChange={handlePartyChange}
-              disabled={!selectedCountry}
+              id="factchecker"
+              className="w-full rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-base text-zinc-800 shadow-sm focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20"
+              value={selectedFactChecker?.name ?? ''}
+              onChange={handleFactCheckerChange}
             >
-              <option value="">
-                {selectedCountry
-                  ? 'Select a party…'
-                  : 'Select a country first'}
-              </option>
-              {selectedCountry?.parties.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {p.name}
+              <option value="">Select a fact-checker…</option>
+              {factCheckers.map((fc) => (
+                <option key={fc.name} value={fc.name}>
+                  {fc.name}
                 </option>
               ))}
             </select>
-            {selectedParty && (
+            {selectedFactChecker && (
               <p className="mt-1.5 text-xs text-zinc-500">
-                {selectedParty.ideology} — {selectedParty.description}
+                {selectedFactChecker.description}
               </p>
             )}
-          </div>
-        </section>
+            <p className="mt-2 text-xs text-zinc-400">
+              Searches {selectedFactChecker?.domain ?? 'the selected site'} for
+              fact-checks related to claims in your article.
+            </p>
+          </section>
+        )}
 
         {/* Analyze button */}
         <button
@@ -314,7 +421,7 @@ export default function Home() {
               Analyzing…
             </>
           ) : (
-            'Analyze Perspective'
+            mode === 'factcheck' ? 'Fact Check Article' : 'Analyze Perspective'
           )}
         </button>
 
@@ -331,26 +438,51 @@ export default function Home() {
             {/* Summary */}
             <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
               <h2 className="mb-2 text-lg font-semibold text-zinc-900">
-                Summary
+                {mode === 'factcheck' ? 'Fact-Check Summary' : 'Summary'}
               </h2>
               <p className="text-base leading-7 text-zinc-700">
                 {result.summary}
               </p>
             </div>
 
+            {/* Sources (fact-check mode) */}
+            {result.sources && result.sources.length > 0 && (
+              <div className="rounded-lg border border-purple-200 bg-purple-50 p-4">
+                <h3 className="mb-2 text-sm font-semibold text-purple-900">
+                  Sources Referenced
+                </h3>
+                <ul className="space-y-1">
+                  {result.sources.map((source, i) => (
+                    <li key={i} className="text-sm">
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-purple-700 underline hover:text-purple-900"
+                      >
+                        {source.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* Legend */}
             <div className="flex flex-wrap gap-4 text-sm text-zinc-600">
               <span className="flex items-center gap-1.5">
                 <span className="inline-block h-3 w-3 rounded bg-green-200" />
-                Positive
+                {mode === 'factcheck' ? 'Verified / Accurate' : 'Positive'}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-block h-3 w-3 rounded bg-red-200" />
-                Negative
+                {mode === 'factcheck'
+                  ? 'Inaccurate / Misleading'
+                  : 'Negative'}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-block h-3 w-3 rounded bg-yellow-200" />
-                Neutral
+                {mode === 'factcheck' ? 'Unverified / Mixed' : 'Neutral'}
               </span>
             </div>
 
