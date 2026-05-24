@@ -347,4 +347,358 @@ export const countries: Country[] = [
       },
     ],
   },
+  {
+    name: "Israel",
+    code: "IL",
+    parties: [
+      {
+        name: "Likud",
+        ideology: "Right-wing / National Conservative",
+        description:
+          "Supports free market economics, Greater Israel, strong national security, and opposition to Palestinian statehood.",
+      },
+      {
+        name: "Yesh Atid",
+        ideology: "Centrist / Liberal",
+        description:
+          "Supports secularism, middle-class economics, two-state solution, and government reform.",
+      },
+      {
+        name: "National Unity (Blue and White)",
+        ideology: "Center / Big Tent",
+        description:
+          "Supports national consensus, strong defense, and pragmatic governance bridging left and right.",
+      },
+      {
+        name: "Shas",
+        ideology: "Religious / Ultra-Orthodox Sephardic",
+        description:
+          "Represents Sephardic and Mizrahi ultra-Orthodox interests, supports welfare for religious communities and traditional values.",
+      },
+      {
+        name: "Religious Zionism",
+        ideology: "Far-right / Religious Nationalist",
+        description:
+          "Supports Jewish settlement expansion, annexation of the West Bank, and strong religious identity in governance.",
+      },
+      {
+        name: "Labor Party",
+        ideology: "Center-left / Social Democratic",
+        description:
+          "Supports the two-state solution, social welfare, workers' rights, and secular governance.",
+      },
+    ],
+  },
+  {
+    name: "Palestine",
+    code: "PS",
+    parties: [
+      {
+        name: "Fatah",
+        ideology: "Center-left / Palestinian Nationalist",
+        description:
+          "Supports Palestinian statehood through negotiation, secular governance, and the two-state solution.",
+      },
+      {
+        name: "Hamas",
+        ideology: "Right-wing / Islamist",
+        description:
+          "Supports Islamic governance, armed resistance, and rejects recognition of Israel in its original charter.",
+      },
+      {
+        name: "Palestinian People's Party (PPP)",
+        ideology: "Left-wing / Communist",
+        description:
+          "Supports socialism, workers' rights, secular governance, and peaceful resolution of the conflict.",
+      },
+      {
+        name: "Popular Front for the Liberation of Palestine (PFLP)",
+        ideology: "Far-left / Marxist-Leninist",
+        description:
+          "Supports armed resistance, Marxist-Leninist ideology, and pan-Arab solidarity.",
+      },
+    ],
+  },
+  {
+    name: "Pakistan",
+    code: "PK",
+    parties: [
+      {
+        name: "Pakistan Tehreek-e-Insaf (PTI)",
+        ideology: "Center-right / Populist",
+        description:
+          "Supports anti-corruption, judicial independence, Islamic welfare state, and an independent foreign policy.",
+      },
+      {
+        name: "Pakistan Muslim League-Nawaz (PML-N)",
+        ideology: "Center-right / Conservative",
+        description:
+          "Supports infrastructure development, business-friendly policies, and strong ties with China and Saudi Arabia.",
+      },
+      {
+        name: "Pakistan Peoples Party (PPP)",
+        ideology: "Center-left / Social Democratic",
+        description:
+          "Supports social welfare, workers' rights, land reform, and progressive social policies.",
+      },
+      {
+        name: "Jamaat-e-Islami",
+        ideology: "Right-wing / Islamist",
+        description:
+          "Supports implementation of Islamic law, social conservatism, and anti-Western foreign policy.",
+      },
+    ],
+  },
+  {
+    name: "Iran",
+    code: "IR",
+    parties: [
+      {
+        name: "Principlists (Conservatives)",
+        ideology: "Right-wing / Islamic Conservative",
+        description:
+          "Supports strict adherence to Islamic Revolution principles, anti-Western foreign policy, and state-controlled economy.",
+      },
+      {
+        name: "Reformists",
+        ideology: "Center-left / Islamic Reformist",
+        description:
+          "Supports political liberalization, civil liberties expansion, diplomatic engagement with the West, and social freedoms.",
+      },
+      {
+        name: "Moderates",
+        ideology: "Centrist / Pragmatic",
+        description:
+          "Supports balanced approach between conservative and reformist positions, economic modernization, and diplomatic engagement.",
+      },
+    ],
+  },
+  {
+    name: "China",
+    code: "CN",
+    parties: [
+      {
+        name: "Chinese Communist Party (CCP)",
+        ideology: "Left / Marxist-Leninist / Socialist",
+        description:
+          "The sole ruling party. Supports socialism with Chinese characteristics, state-led development, national reunification, and one-party governance.",
+      },
+      {
+        name: "CCP — Reform Wing",
+        ideology: "Center-left / Market Reform",
+        description:
+          "Internal faction supporting market liberalization, private sector growth, and gradual political opening within party framework.",
+      },
+      {
+        name: "CCP — Nationalist Wing",
+        ideology: "Right / Nationalist",
+        description:
+          "Internal faction emphasizing national strength, military modernization, assertive foreign policy, and ideological purity.",
+      },
+    ],
+  },
+  {
+    name: "Russia",
+    code: "RU",
+    parties: [
+      {
+        name: "United Russia",
+        ideology: "Center-right / Russian Conservative",
+        description:
+          "The dominant ruling party. Supports strong central authority, Russian national interests, state capitalism, and traditional values.",
+      },
+      {
+        name: "Communist Party of the Russian Federation (CPRF)",
+        ideology: "Left-wing / Communist",
+        description:
+          "Supports nationalization of key industries, Soviet-era nostalgia, social welfare, and anti-Western foreign policy.",
+      },
+      {
+        name: "Liberal Democratic Party of Russia (LDPR)",
+        ideology: "Far-right / Ultranationalist",
+        description:
+          "Supports Russian expansionism, strong military, nationalist rhetoric, and populist economic policies.",
+      },
+      {
+        name: "A Just Russia",
+        ideology: "Center-left / Social Democratic",
+        description:
+          "Supports social justice, welfare state expansion, and moderate opposition within the system.",
+      },
+    ],
+  },
+  {
+    name: "Saudi Arabia",
+    code: "SA",
+    parties: [
+      {
+        name: "Reformist / Vision 2030 Faction",
+        ideology: "Centrist / Modernizing Authoritarian",
+        description:
+          "Supports economic diversification, social modernization, entertainment sector growth, and reduced oil dependency under Vision 2030.",
+      },
+      {
+        name: "Conservative / Religious Establishment",
+        ideology: "Right-wing / Islamic Conservative",
+        description:
+          "Supports traditional Wahhabi religious values, Islamic governance principles, and resistance to rapid social liberalization.",
+      },
+      {
+        name: "Nationalist / Security Faction",
+        ideology: "Right-wing / Nationalist",
+        description:
+          "Supports assertive regional foreign policy, military strength, counter-terrorism, and Saudi leadership in the Arab world.",
+      },
+    ],
+  },
+  {
+    name: "United Arab Emirates",
+    code: "AE",
+    parties: [
+      {
+        name: "Modernization / Economic Liberalization Faction",
+        ideology: "Centrist / Technocratic",
+        description:
+          "Supports economic diversification, foreign investment, technology adoption, and positioning UAE as a global business hub.",
+      },
+      {
+        name: "Traditional / Tribal Faction",
+        ideology: "Center-right / Conservative",
+        description:
+          "Supports preservation of Emirati culture, tribal governance traditions, and measured pace of social change.",
+      },
+      {
+        name: "Security / Regional Power Faction",
+        ideology: "Right-wing / Interventionist",
+        description:
+          "Supports assertive foreign policy, military modernization, counter-Islamist stance, and regional influence projection.",
+      },
+    ],
+  },
+  {
+    name: "Jordan",
+    code: "JO",
+    parties: [
+      {
+        name: "Islamic Action Front (IAF)",
+        ideology: "Center-right / Islamist",
+        description:
+          "The political arm of the Muslim Brotherhood in Jordan. Supports Islamic governance, social conservatism, and Palestinian rights.",
+      },
+      {
+        name: "National Current Party",
+        ideology: "Center / Loyalist",
+        description:
+          "Supports the Hashemite monarchy, gradual reform, economic development, and stability.",
+      },
+      {
+        name: "Jordanian Democratic People's Party (HASHD)",
+        ideology: "Left-wing / Social Democratic",
+        description:
+          "Supports secularism, workers' rights, democratic reform, and Palestinian solidarity.",
+      },
+    ],
+  },
+  {
+    name: "Turkey",
+    code: "TR",
+    parties: [
+      {
+        name: "Justice and Development Party (AKP)",
+        ideology: "Right-wing / Islamic Conservative",
+        description:
+          "Supports Islamic democratic values, neo-Ottoman foreign policy, strong presidential system, and economic development.",
+      },
+      {
+        name: "Republican People's Party (CHP)",
+        ideology: "Center-left / Social Democratic / Kemalist",
+        description:
+          "Supports secularism, Atatürk's reforms, social democracy, pro-Western orientation, and parliamentary system.",
+      },
+      {
+        name: "Peoples' Democratic Party (HDP)",
+        ideology: "Left-wing / Pro-Kurdish",
+        description:
+          "Supports Kurdish rights, minority protections, gender equality, and democratic autonomy.",
+      },
+      {
+        name: "Nationalist Movement Party (MHP)",
+        ideology: "Far-right / Turkish Nationalist",
+        description:
+          "Supports Turkish nationalism, strong military, opposition to Kurdish autonomy, and pan-Turkism.",
+      },
+    ],
+  },
+  {
+    name: "Egypt",
+    code: "EG",
+    parties: [
+      {
+        name: "Nation's Future Party",
+        ideology: "Center / Pro-Government",
+        description:
+          "Supports the current military-backed government, economic reform, stability, and counter-terrorism.",
+      },
+      {
+        name: "Free Egyptians Party",
+        ideology: "Center-right / Liberal",
+        description:
+          "Supports free market economics, secularism, civil liberties, and integration with the global economy.",
+      },
+      {
+        name: "Al-Nour Party",
+        ideology: "Right-wing / Salafist",
+        description:
+          "Supports strict Islamic law implementation, social conservatism, and religious governance.",
+      },
+    ],
+  },
+  {
+    name: "Indonesia",
+    code: "ID",
+    parties: [
+      {
+        name: "PDI-P (Indonesian Democratic Party of Struggle)",
+        ideology: "Center-left / Nationalist",
+        description:
+          "Supports Pancasila ideology, social welfare, national sovereignty, and pluralism.",
+      },
+      {
+        name: "Gerindra (Great Indonesia Movement Party)",
+        ideology: "Center-right / Nationalist",
+        description:
+          "Supports strong defense, economic nationalism, food self-sufficiency, and populist policies.",
+      },
+      {
+        name: "PKS (Prosperous Justice Party)",
+        ideology: "Center-right / Islamic",
+        description:
+          "Supports Islamic values in governance, anti-corruption, social welfare, and moral conservatism.",
+      },
+    ],
+  },
+  {
+    name: "Nigeria",
+    code: "NG",
+    parties: [
+      {
+        name: "All Progressives Congress (APC)",
+        ideology: "Center-left / Progressive",
+        description:
+          "Supports anti-corruption, economic reform, social investment, and democratic governance.",
+      },
+      {
+        name: "Peoples Democratic Party (PDP)",
+        ideology: "Center-right / Big Tent",
+        description:
+          "Supports national unity, federal character, free market economics, and broad coalition governance.",
+      },
+      {
+        name: "Labour Party",
+        ideology: "Center-left / Social Democratic",
+        description:
+          "Supports workers' rights, youth empowerment, restructuring, and transparency in governance.",
+      },
+    ],
+  },
 ];
