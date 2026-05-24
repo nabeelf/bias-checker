@@ -12,10 +12,20 @@ interface Annotation {
   sentiment: 'positive' | 'negative' | 'neutral';
 }
 
+interface HeadlineBias {
+  headline: string;
+  biasTypes: {
+    type: 'loaded_language' | 'framing' | 'omission' | 'sensationalism' | 'none';
+    explanation: string;
+  }[];
+  overallAssessment: string;
+}
+
 interface AnalysisResult {
   annotations: Annotation[];
   summary: string;
   sources?: { title: string; url: string }[];
+  headlineBias?: HeadlineBias;
 }
 
 type AnalysisMode = 'party' | 'factcheck';
@@ -30,6 +40,14 @@ const sentimentBorderColors: Record<Annotation['sentiment'], string> = {
   positive: 'border-green-400',
   negative: 'border-red-400',
   neutral: 'border-yellow-400',
+};
+
+const biasTypeLabels: Record<string, { label: string; color: string }> = {
+  loaded_language: { label: 'Loaded Language', color: 'bg-red-100 text-red-800 border-red-200' },
+  framing: { label: 'Framing', color: 'bg-orange-100 text-orange-800 border-orange-200' },
+  omission: { label: 'Omission', color: 'bg-amber-100 text-amber-800 border-amber-200' },
+  sensationalism: { label: 'Sensationalism', color: 'bg-rose-100 text-rose-800 border-rose-200' },
+  none: { label: 'No Bias Detected', color: 'bg-green-100 text-green-800 border-green-200' },
 };
 
 function AnnotatedArticle({
@@ -435,6 +453,51 @@ export default function Home() {
         {/* Results */}
         {result && (
           <section className="flex flex-col gap-6">
+            {/* Headline Bias */}
+            {result.headlineBias && (
+              <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
+                <h2 className="mb-3 text-lg font-semibold text-zinc-900">
+                  Headline Bias Analysis
+                </h2>
+                <div className="mb-3 rounded-md border border-zinc-100 bg-zinc-50 px-4 py-2.5">
+                  <span className="text-xs font-medium uppercase tracking-wide text-zinc-400">
+                    Headline
+                  </span>
+                  <p className="mt-0.5 text-base font-medium text-zinc-800">
+                    &ldquo;{result.headlineBias.headline}&rdquo;
+                  </p>
+                </div>
+                <div className="mb-3 flex flex-wrap gap-2">
+                  {result.headlineBias.biasTypes.map((bt, i) => {
+                    const info = biasTypeLabels[bt.type] ?? biasTypeLabels.none;
+                    return (
+                      <span
+                        key={i}
+                        className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${info.color}`}
+                      >
+                        {info.label}
+                      </span>
+                    );
+                  })}
+                </div>
+                {result.headlineBias.biasTypes
+                  .filter((bt) => bt.type !== 'none')
+                  .map((bt, i) => (
+                    <div key={i} className="mb-2 last:mb-0">
+                      <p className="text-sm text-zinc-700">
+                        <span className="font-semibold text-zinc-900">
+                          {biasTypeLabels[bt.type]?.label ?? bt.type}:
+                        </span>{' '}
+                        {bt.explanation}
+                      </p>
+                    </div>
+                  ))}
+                <p className="mt-3 text-sm italic text-zinc-500">
+                  {result.headlineBias.overallAssessment}
+                </p>
+              </div>
+            )}
+
             {/* Summary */}
             <div className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
               <h2 className="mb-2 text-lg font-semibold text-zinc-900">

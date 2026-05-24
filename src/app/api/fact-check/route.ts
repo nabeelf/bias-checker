@@ -13,10 +13,20 @@ interface Annotation {
   sentiment: "positive" | "negative" | "neutral";
 }
 
+interface HeadlineBias {
+  headline: string;
+  biasTypes: {
+    type: "loaded_language" | "framing" | "omission" | "sensationalism" | "none";
+    explanation: string;
+  }[];
+  overallAssessment: string;
+}
+
 interface FactCheckResponse {
   annotations: Annotation[];
   summary: string;
   sources: { title: string; url: string }[];
+  headlineBias?: HeadlineBias;
 }
 
 function buildClaimExtractionPrompt(): string {
@@ -52,6 +62,18 @@ Below are search results and page excerpts from ${factCheckerName} that are rele
 Search findings:
 ${searchFindings}
 
+Your task has TWO parts:
+
+**PART 1 — HEADLINE BIAS ANALYSIS:**
+Identify the article's headline (typically the first line or title). Analyze it for these bias types:
+- "loaded_language": Emotionally charged words like "reckless", "slashed", "heroic" that sway feelings rather than reporting facts
+- "framing": Presenting the event in a way that pushes a specific interpretation
+- "omission": Leaving out vital details that alter perception
+- "sensationalism": Overstating or exaggerating to generate excitement, fear, or outrage
+- "none": The headline is neutral and unbiased
+For each bias type detected, explain specifically what makes it biased. If no bias is detected, use type "none".
+
+**PART 2 — CLAIM ANNOTATIONS:**
 For each claim you can verify using the search findings:
 1. Quote the EXACT text from the article in "originalText"
 2. Provide commentary citing what ${factCheckerName} found
@@ -69,6 +91,16 @@ Guidelines:
 
 You MUST respond with valid JSON matching this exact schema:
 {
+  "headlineBias": {
+    "headline": "the headline text from the article",
+    "biasTypes": [
+      {
+        "type": "loaded_language" | "framing" | "omission" | "sensationalism" | "none",
+        "explanation": "why this bias type applies"
+      }
+    ],
+    "overallAssessment": "1-2 sentence overall assessment of headline bias"
+  },
   "annotations": [
     {
       "originalText": "exact quote from the article",
@@ -190,7 +222,7 @@ export async function POST(request: Request) {
       );
     }
 
-    let parsed: { annotations: Annotation[]; summary: string };
+    let parsed: { annotations: Annotation[]; summary: string; headlineBias?: HeadlineBias };
     try {
       parsed = JSON.parse(synthesisContent);
     } catch {
@@ -219,6 +251,7 @@ export async function POST(request: Request) {
       annotations: parsed.annotations,
       summary: parsed.summary,
       sources: uniqueSources,
+      headlineBias: parsed.headlineBias,
     };
 
     return Response.json(response);

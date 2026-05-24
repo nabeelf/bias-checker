@@ -13,9 +13,19 @@ interface Annotation {
   sentiment: "positive" | "negative" | "neutral";
 }
 
+interface HeadlineBias {
+  headline: string;
+  biasTypes: {
+    type: "loaded_language" | "framing" | "omission" | "sensationalism" | "none";
+    explanation: string;
+  }[];
+  overallAssessment: string;
+}
+
 interface AnalyzeResponse {
   annotations: Annotation[];
   summary: string;
+  headlineBias?: HeadlineBias;
 }
 
 function buildSystemPrompt(
@@ -29,13 +39,21 @@ Party description: ${partyDescription}
 
 Your task is to analyze a news article from the perspective of a ${party} supporter. You must:
 
-1. Read the article carefully and identify specific phrases, sentences, or claims that are politically significant.
-2. For each identified phrase, provide commentary explaining how a ${party} supporter would react to it — what they would agree with, disagree with, find misleading, find encouraging, or consider biased.
-3. Classify the sentiment of each annotation as:
+1. HEADLINE BIAS ANALYSIS: Identify the article's headline (typically the first line or title). Analyze it for these bias types:
+   - "loaded_language": Emotionally charged words like "reckless", "slashed", "heroic" that sway feelings rather than reporting facts
+   - "framing": Presenting the event in a way that pushes a specific interpretation (e.g. "Senator Proposes New Spending Invoice" vs "Senator's Reckless Spending Threatens Financial Stability")
+   - "omission": Leaving out vital details that alter perception — highlighting an action without its motive or context
+   - "sensationalism": Overstating or exaggerating to generate excitement, fear, or outrage
+   - "none": The headline is neutral and unbiased
+   For each bias type detected, explain specifically what makes it biased. If no bias is detected, use type "none" with a brief explanation.
+
+2. Read the article carefully and identify specific phrases, sentences, or claims that are politically significant.
+3. For each identified phrase, provide commentary explaining how a ${party} supporter would react to it — what they would agree with, disagree with, find misleading, find encouraging, or consider biased.
+4. Classify the sentiment of each annotation as:
    - "positive" — the party would view this favorably or agree with it
    - "negative" — the party would view this unfavorably, disagree, or find it misleading
    - "neutral" — the party would have a mixed or indifferent reaction
-4. Write a brief overall summary of how the ${party} would perceive the article as a whole.
+5. Write a brief overall summary of how the ${party} would perceive the article as a whole.
 
 Guidelines:
 - Quote the EXACT text from the article in the "originalText" field. Do not paraphrase.
@@ -46,6 +64,16 @@ Guidelines:
 
 You MUST respond with valid JSON matching this exact schema:
 {
+  "headlineBias": {
+    "headline": "the headline text from the article",
+    "biasTypes": [
+      {
+        "type": "loaded_language" | "framing" | "omission" | "sensationalism" | "none",
+        "explanation": "why this bias type applies"
+      }
+    ],
+    "overallAssessment": "1-2 sentence overall assessment of headline bias"
+  },
   "annotations": [
     {
       "originalText": "exact quote from the article",
@@ -116,7 +144,13 @@ export async function POST(request: Request) {
       );
     }
 
-    return Response.json(parsed);
+    const response: AnalyzeResponse = {
+      annotations: parsed.annotations,
+      summary: parsed.summary,
+      headlineBias: parsed.headlineBias,
+    };
+
+    return Response.json(response);
   } catch (error: unknown) {
     if (
       error instanceof OpenAI.APIError
