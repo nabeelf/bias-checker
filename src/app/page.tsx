@@ -19,6 +19,7 @@ interface HeadlineBias {
     explanation: string;
   }[];
   overallAssessment: string;
+  rewrittenHeadline: string;
 }
 
 interface AnalysisResult {
@@ -495,6 +496,19 @@ export default function Home() {
                 <p className="mt-3 text-sm italic text-zinc-500">
                   {result.headlineBias.overallAssessment}
                 </p>
+                {result.headlineBias.rewrittenHeadline &&
+                  result.headlineBias.rewrittenHeadline !== result.headlineBias.headline && (
+                    <div className="mt-3 rounded-md border border-blue-100 bg-blue-50 px-4 py-2.5">
+                      <span className="text-xs font-medium uppercase tracking-wide text-blue-400">
+                        {mode === 'factcheck'
+                          ? 'Suggested Neutral Rewrite'
+                          : 'Rewritten from Party Perspective'}
+                      </span>
+                      <p className="mt-0.5 text-base font-medium text-blue-900">
+                        &ldquo;{result.headlineBias.rewrittenHeadline}&rdquo;
+                      </p>
+                    </div>
+                  )}
               </div>
             )}
 

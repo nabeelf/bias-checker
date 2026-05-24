@@ -20,6 +20,7 @@ interface HeadlineBias {
     explanation: string;
   }[];
   overallAssessment: string;
+  rewrittenHeadline: string;
 }
 
 interface AnalyzeResponse {
@@ -46,6 +47,7 @@ Your task is to analyze a news article from the perspective of a ${party} suppor
    - "sensationalism": Overstating or exaggerating to generate excitement, fear, or outrage
    - "none": The headline is neutral and unbiased
    For each bias type detected, explain specifically what makes it biased. If no bias is detected, use type "none" with a brief explanation.
+   Then decide whether to rewrite the headline from the perspective of the ${party}. ONLY rewrite if bias is detected AND the ${party} would disagree with or object to the headline's framing. The rewritten headline should reflect how ${party} media or supporters would frame the same story. If no bias is detected, or the headline already aligns with or favors the ${party}'s perspective, set rewrittenHeadline to an empty string "".
 
 2. Read the article carefully and identify specific phrases, sentences, or claims that are politically significant.
 3. For each identified phrase, provide commentary explaining how a ${party} supporter would react to it — what they would agree with, disagree with, find misleading, find encouraging, or consider biased.
@@ -72,7 +74,8 @@ You MUST respond with valid JSON matching this exact schema:
         "explanation": "why this bias type applies"
       }
     ],
-    "overallAssessment": "1-2 sentence overall assessment of headline bias"
+    "overallAssessment": "1-2 sentence overall assessment of headline bias",
+    "rewrittenHeadline": "the headline rewritten from the party's perspective, or empty string if no rewrite needed"
   },
   "annotations": [
     {

@@ -20,6 +20,7 @@ interface HeadlineBias {
     explanation: string;
   }[];
   overallAssessment: string;
+  rewrittenHeadline: string;
 }
 
 interface FactCheckResponse {
@@ -72,6 +73,7 @@ Identify the article's headline (typically the first line or title). Analyze it 
 - "sensationalism": Overstating or exaggerating to generate excitement, fear, or outrage
 - "none": The headline is neutral and unbiased
 For each bias type detected, explain specifically what makes it biased. If no bias is detected, use type "none".
+Then decide whether to rewrite the headline. ONLY rewrite if bias is actually detected — provide a more neutral, fact-based version that removes the bias. If no bias is detected (type is "none"), set rewrittenHeadline to an empty string "".
 
 **PART 2 — CLAIM ANNOTATIONS:**
 For each claim you can verify using the search findings:
@@ -99,7 +101,8 @@ You MUST respond with valid JSON matching this exact schema:
         "explanation": "why this bias type applies"
       }
     ],
-    "overallAssessment": "1-2 sentence overall assessment of headline bias"
+    "overallAssessment": "1-2 sentence overall assessment of headline bias",
+    "rewrittenHeadline": "the headline rewritten to be more neutral and fact-based, or empty string if no bias detected"
   },
   "annotations": [
     {
